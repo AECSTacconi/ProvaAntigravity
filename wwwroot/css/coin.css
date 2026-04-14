@@ -1,0 +1,140 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #1e1e2f 0%, #0f0f1a 100%);
+    color: #fff;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.coin-container {
+    perspective: 1000px;
+    margin: 50px auto;
+    width: 200px;
+    height: 200px;
+}
+
+.coin {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.coin-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    backface-visibility: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 80px;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5), 0 10px 20px rgba(0,0,0,0.4);
+    border: 5px solid #FFD700;
+}
+
+.coin-front {
+    background: linear-gradient(45deg, #f0c929, #e6b800);
+    color: #8c7300;
+}
+
+.coin-back {
+    background: linear-gradient(45deg, #c0c0c0, #e0e0e0);
+    color: #555;
+    transform: rotateY(180deg);
+    border-color: #A9A9A9;
+}
+
+.coin.flipping-heads {
+    animation: flipHeads 3s ease-out forwards;
+}
+
+.coin.flipping-tails {
+    animation: flipTails 3s ease-out forwards;
+}
+
+.coin.heads {
+    transform: rotateY(0deg);
+}
+
+.coin.tails {
+    transform: rotateY(180deg);
+}
+
+@keyframes flipHeads {
+    0% { transform: rotateY(0); }
+    100% { transform: rotateY(1800deg); }
+}
+
+@keyframes flipTails {
+    0% { transform: rotateY(0); }
+    100% { transform: rotateY(1980deg); }
+}
+
+.toss-btn {
+    background: linear-gradient(135deg, #ff007f, #7f00ff);
+    border: none;
+    padding: 15px 40px;
+    color: white;
+    font-size: 20px;
+    font-weight: 600;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 10px 20px rgba(127, 0, 255, 0.3);
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin-top: 30px;
+}
+
+.toss-btn:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 25px rgba(127, 0, 255, 0.5);
+}
+
+.toss-btn:disabled {
+    background: #555;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.stats-card {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 20px 40px;
+    margin-top: 40px;
+    display: flex;
+    justify-content: space-around;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.stat-item {
+    text-align: center;
+    margin: 0 15px;
+}
+
+.stat-value {
+    font-size: 32px;
+    font-weight: 800;
+    margin-top: 5px;
+}
+
+.main-content {
+    text-align: center;
+}
+
+.result-text {
+    height: 40px;
+    font-size: 24px;
+    font-weight: bold;
+    margin-top: 20px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #00ffcc;
+}

@@ -1,0 +1,114 @@
+@page "/"
+@inject IJSRuntime JSRuntime
+
+<div class="main-content">
+    <h1 style="font-weight: 800; margin-bottom: 2rem; font-size: 3rem;">Coin Simulator</h1>
+
+    <div class="coin-container">
+        <div class="@_coinClass">
+            <div class="coin-face coin-front">
+                <i class="fa-solid fa-crown"></i>
+            </div>
+            <div class="coin-face coin-back">
+                <i class="fa-solid fa-leaf"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="result-text">
+        @if (!string.IsNullOrEmpty(_resultText) && !_isFlipping)
+        {
+            <span>@_resultText</span>
+        }
+    </div>
+
+    <button class="toss-btn" @onclick="TossCoin" disabled="@_isFlipping">
+        @if(_isFlipping) {
+            <i class="fa-solid fa-spinner fa-spin"></i> <span>Lanciando...</span>
+        } else {
+            <i class="fa-solid fa-coins"></i> <span>Lancia la Moneta!</span>
+        }
+    </button>
+
+    <div class="stats-card">
+        <div class="stat-item">
+            <div style="font-weight: 600; color: #f0c929;">Testa</div>
+            <div class="stat-value">@_headsCount</div>
+        </div>
+        <div class="stat-item">
+            <div style="font-weight: 600; color: #c0c0c0;">Croce</div>
+            <div class="stat-value">@_tailsCount</div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private bool _isFlipping = false;
+    private string _coinClass = "coin";
+    private string _resultText = "";
+    private int _headsCount = 0;
+    private int _tailsCount = 0;
+    
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                var h = await JSRuntime.InvokeAsync<string>("localStorage.getItem", "headsCount");
+                var t = await JSRuntime.InvokeAsync<string>("localStorage.getItem", "tailsCount");
+                if (!string.IsNullOrEmpty(h) && int.TryParse(h, out int hc)) _headsCount = hc;
+                if (!string.IsNullOrEmpty(t) && int.TryParse(t, out int tc)) _tailsCount = tc;
+                StateHasChanged();
+            }
+            catch
+            {
+                // Ignora errori di caricamento da Local Storage
+            }
+        }
+    }
+
+    private async Task TossCoin()
+    {
+        if (_isFlipping) return;
+
+        _isFlipping = true;
+        _resultText = "";
+        
+        // Reset modalità base
+        _coinClass = "coin";
+        StateHasChanged();
+        
+        // Un piccolo delay per ricaricare la classe css e far ripartire da zero
+        await Task.Delay(50);
+        
+        var random = new Random();
+        bool isHeads = random.Next(2) == 0;
+        
+        _coinClass = isHeads ? "coin flipping-heads" : "coin flipping-tails";
+        StateHasChanged();
+        
+        // Attendi animazione CSS (3s)
+        await Task.Delay(3000);
+        
+        if (isHeads)
+        {
+            _headsCount++;
+            _coinClass = "coin heads";
+            _resultText = "È uscito Testa!";
+        }
+        else
+        {
+            _tailsCount++;
+            _coinClass = "coin tails";
+            _resultText = "È uscito Croce!";
+        }
+        
+        _isFlipping = false;
+        StateHasChanged();
+        
+        // Salva asincronamente i valori nel persistent storage del browser
+        await JSRuntime.InvokeVoidAsync("localStorage.setItem", "headsCount", _headsCount.ToString());
+        await JSRuntime.InvokeVoidAsync("localStorage.setItem", "tailsCount", _tailsCount.ToString());
+    }
+}
